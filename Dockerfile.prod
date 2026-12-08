@@ -7,7 +7,10 @@ WORKDIR /app
 
 COPY composer.json composer.lock ./
 
+# laravel/horizon requires ext-pcntl; the composer image lacks it, but the
+# PHP-FPM runtime stage below installs it, so skip the check only here.
 RUN composer install \
+    --ignore-platform-req=ext-pcntl \
     --no-dev \
     --prefer-dist \
     --no-interaction \
