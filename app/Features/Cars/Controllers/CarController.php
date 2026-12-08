@@ -6,13 +6,16 @@ use App\Events\CarCreated;
 use App\Features\Cars\Requests\IndexCarRequest;
 use App\Features\Cars\Requests\StoreCarRequest;
 use App\Features\Cars\Requests\UpdateCarRequest;
+use App\Features\Cars\Requests\UploadCarImageRequest;
 use App\Features\Cars\Resources\CarResource;
+use App\Features\Cars\Services\CarImageService;
 use App\Features\Cars\Services\CarService;
 use App\Http\Controllers\Controller;
 use App\Models\Car;
 use App\Shared\Http\ApiResponse;
 use App\Shared\Logging\LogContext;
 use Illuminate\Http\JsonResponse;
+use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -24,7 +27,8 @@ use Throwable;
 class CarController extends Controller
 {
     public function __construct(
-        private readonly CarService $carService
+        private readonly CarService $carService,
+        private readonly CarImageService $carImageService
     ) {}
 
     /**
@@ -282,8 +286,106 @@ class CarController extends Controller
             'action' => 'deleted',
         ]));
 
+        $imageKey = $car->image_path;
         $car->delete();
+        $this->carImageService->deleteObject($imageKey);
 
         return ApiResponse::deleted('Araç başarıyla silindi.');
+    }
+
+    /**
+     * Stream car image
+     *
+     * Aracın görselini döner. Bucket private'tır; görsel API üzerinden stream edilir.
+     *
+     * **Auth gerekmez** — araç bilgileri de public'tir.
+     *
+     * @unauthenticated
+     *
+     * @urlParam car integer required Araç ID. Example: 1
+     *
+     * @response 404 scenario="no image" {
+     *   "success": false,
+     *   "message": "Bu araç için görsel bulunamadı."
+     * }
+     */
+    public function image(Car $car): Response|JsonResponse
+    {
+        if (! $car->image_path) {
+            return ApiResponse::error('Bu araç için görsel bulunamadı.', 404);
+        }
+
+        try {
+            return $this->carImageService->disk()->response($car->image_path, null, [
+                'Cache-Control' => 'public, max-age=86400',
+                'X-Content-Type-Options' => 'nosniff',
+            ]);
+        } catch (Throwable $e) {
+            Log::error('Vehicle image retrieval failed', ['car_id' => $car->id, 'exception' => $e::class]);
+
+            return ApiResponse::error('Görsel şu an getirilemiyor.', 502);
+        }
+    }
+
+    /**
+     * Upload car image
+     *
+     * Aracın görselini yükler veya değiştirir (araç başına tek görsel). JPEG, PNG veya WebP; en fazla 2 MB.
+     *
+     * **Admin yetkisi gerekir** — Bearer token + `admin` rolü. `multipart/form-data` ile gönderilir.
+     *
+     * @authenticated
+     *
+     * @urlParam car integer required Araç ID. Example: 1
+     *
+     * @bodyParam image file required Görsel dosyası (jpg, png, webp; en fazla 2048 KB; 200x120 – 4000x4000 px).
+     *
+     * @response 200 scenario="success" {
+     *   "success": true,
+     *   "message": "Araç görseli başarıyla kaydedildi.",
+     *   "data": {"id": 1, "image_url": "http://127.0.0.1:8080/api/cars/1/image?v=1a2b3c4d"}
+     * }
+     * @response 422 scenario="validation error" {
+     *   "message": "The image field must be an image.",
+     *   "errors": {"image": ["The image field must be an image."]}
+     * }
+     * @response 503 scenario="storage unavailable" {
+     *   "success": false,
+     *   "message": "Görsel depolama servisine şu an ulaşılamıyor."
+     * }
+     */
+    public function uploadImage(UploadCarImageRequest $request, Car $car): JsonResponse
+    {
+        $car = $this->carImageService->replace($car, $request->file('image'));
+        $car->load('brand');
+
+        Log::info('Car image updated', LogContext::actor(['car_id' => $car->id, 'action' => 'image_updated']));
+
+        return ApiResponse::success(new CarResource($car), 'Araç görseli başarıyla kaydedildi.');
+    }
+
+    /**
+     * Delete car image
+     *
+     * Aracın görselini siler.
+     *
+     * **Admin yetkisi gerekir** — Bearer token + `admin` rolü.
+     *
+     * @authenticated
+     *
+     * @urlParam car integer required Araç ID. Example: 1
+     *
+     * @response 200 scenario="success" {
+     *   "success": true,
+     *   "message": "Araç görseli silindi.",
+     *   "data": {"id": 1, "image_url": null}
+     * }
+     */
+    public function deleteImage(Car $car): JsonResponse
+    {
+        $car = $this->carImageService->remove($car);
+        $car->load('brand');
+
+        return ApiResponse::success(new CarResource($car), 'Araç görseli silindi.');
     }
 }

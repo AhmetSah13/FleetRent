@@ -86,7 +86,7 @@ export function PublicLayout() {
             <span className="flex h-9 w-9 items-center justify-center rounded-md bg-foreground text-white">
               <CarFront className="h-5 w-5" aria-hidden="true" />
             </span>
-            <span>FleetDesk</span>
+            <span>FleetRent</span>
           </Link>
 
           <nav className="hidden items-center gap-1 md:flex">{navLinks}</nav>
@@ -120,7 +120,7 @@ export function PublicLayout() {
                 <span className="flex h-9 w-9 items-center justify-center rounded-md bg-foreground text-white">
                   <CarFront className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <span>FleetDesk</span>
+                <span>FleetRent</span>
               </Link>
               <Button type="button" variant="ghost" size="icon" onClick={() => setOpen(false)} aria-label="Menüyü kapat">
                 <X className="h-5 w-5" />

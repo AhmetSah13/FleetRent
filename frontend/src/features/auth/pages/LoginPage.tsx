@@ -11,7 +11,7 @@ export function LoginPage() {
           <span className="flex h-9 w-9 items-center justify-center rounded-md bg-white text-primary">
             <CarFront className="h-5 w-5" />
           </span>
-          FleetDesk
+          FleetRent
         </div>
         <div>
           <h1 className="text-3xl font-semibold">Operasyon paneline güvenli giriş</h1>

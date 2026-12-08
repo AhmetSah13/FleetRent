@@ -13,6 +13,7 @@ export type Car = {
   year: number
   daily_price: string
   status: CarStatus
+  image_url?: string | null
   brand?: CarBrandSummary
   created_at?: string
   updated_at?: string

@@ -62,10 +62,12 @@ export function AppLayout() {
         <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
         Dashboard
       </NavLink>
-      <NavLink to="/rentals" className={linkClass}>
-        <CalendarDays className="h-4 w-4" aria-hidden="true" />
-        Kiralamalar
-      </NavLink>
+      {isAdmin ? (
+        <NavLink to="/rentals" className={linkClass}>
+          <CalendarDays className="h-4 w-4" aria-hidden="true" />
+          Kiralamalar
+        </NavLink>
+      ) : null}
       <NavLink to="/profile" className={linkClass}>
         <UserRound className="h-4 w-4" aria-hidden="true" />
         Profil
@@ -90,7 +92,7 @@ export function AppLayout() {
         <span className="flex h-9 w-9 items-center justify-center rounded-md bg-foreground text-white">
           <CarFront className="h-5 w-5" aria-hidden="true" />
         </span>
-        <span>FleetDesk</span>
+        <span>FleetRent</span>
       </Link>
       <div className="min-h-0 flex-1 overflow-y-auto">{nav}</div>
       {user ? (

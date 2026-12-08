@@ -71,7 +71,7 @@ class RateLimitTest extends TestCase
 
     public function test_authenticated_endpoint_works_within_limit(): void
     {
-        $this->actingAsUser();
+        $this->actingAsAdmin();
 
         $response = $this->getJson('/api/rentals');
 

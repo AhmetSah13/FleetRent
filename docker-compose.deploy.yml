@@ -47,6 +47,47 @@ services:
       retries: 10
       start_period: 15s
 
+  # Queue worker (Laravel Horizon). Requires QUEUE_CONNECTION=redis in .env.deploy.
+  horizon:
+    image: ghcr.io/ahmetsah13/mini-car-rental-backend:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    env_file:
+      - .env.deploy
+    command: ["php", "artisan", "horizon"]
+    volumes:
+      - deploy_app_storage:/var/www/html/storage
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - deploy
+    healthcheck:
+      test: ["CMD-SHELL", "php artisan horizon:status | grep -q running"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+
+  # Scheduler (overdue rentals report). Read-only task, see routes/console.php.
+  scheduler:
+    image: ghcr.io/ahmetsah13/mini-car-rental-backend:${IMAGE_TAG:-latest}
+    restart: unless-stopped
+    env_file:
+      - .env.deploy
+    command: ["php", "artisan", "schedule:work"]
+    volumes:
+      - deploy_app_storage:/var/www/html/storage
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - deploy
+    healthcheck:
+      test: ["CMD-SHELL", "grep -q schedule:work /proc/1/cmdline"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
   nginx:
     image: ghcr.io/ahmetsah13/mini-car-rental-nginx:${IMAGE_TAG:-latest}
     restart: unless-stopped

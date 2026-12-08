@@ -48,24 +48,29 @@ class RentalService
             $rentalDays = (int) $startDate->diffInDays($endDate) + 1;
             $totalPrice = round((float) $car->daily_price * $rentalDays, 2);
 
+            $rentalStatus = isset($data['status']) ? RentalStatus::from($data['status']) : RentalStatus::ACTIVE;
+
             $rental = Rental::create([
                 'car_id' => $car->id,
                 'customer_id' => $data['customer_id'],
                 'start_date' => $startDate->toDateString(),
                 'end_date' => $endDate->toDateString(),
                 'total_price' => $totalPrice,
-                'status' => $data['status'] ?? RentalStatus::ACTIVE,
+                'status' => $rentalStatus,
             ]);
 
-            // Aracı kirada olarak işaretle
-            $car->update(['status' => CarStatus::RENTED]);
+            // Aracı yalnızca aktif bir kiralama için kirada olarak işaretle
+            // (completed/cancelled olarak açılan kayıt aracı kilitli bırakmamalı).
+            if ($rentalStatus === RentalStatus::ACTIVE) {
+                $car->update(['status' => CarStatus::RENTED]);
+            }
 
             Log::info('Rental created', LogContext::actor([
                 'rental_id' => $rental->id,
                 'car_id' => $car->id,
                 'customer_id' => $rental->customer_id,
                 'old_car_status' => CarStatus::AVAILABLE->value,
-                'new_car_status' => CarStatus::RENTED->value,
+                'new_car_status' => $car->status?->value ?? $car->status,
                 'rental_status' => $rental->status?->value ?? $rental->status,
                 'total_price' => $totalPrice,
                 'action' => 'created',
@@ -87,11 +92,22 @@ class RentalService
             $car = Car::find($rental->car_id);
             $oldCarStatus = $car?->status?->value ?? $car?->status;
 
+            $statusChanged = isset($data['status']) && RentalStatus::from($data['status']) !== $oldStatus;
+
+            // Pasif bir kiralama tekrar aktif yapılacaksa araç müsait olmalı (çift kiralamayı önler).
+            if ($statusChanged && RentalStatus::from($data['status']) === RentalStatus::ACTIVE) {
+                $lockedCar = Car::lockForUpdate()->find($rental->car_id);
+
+                if ($lockedCar && $lockedCar->status !== CarStatus::AVAILABLE) {
+                    throw new BusinessException('Seçilen araç şu an kiralanabilir durumda değil.', 400);
+                }
+            }
+
             $rental->update($data);
 
             // Durum değiştiyse araç müsaitliğini güncelle
-            if (isset($data['status']) && RentalStatus::from($data['status']) !== $oldStatus) {
-                $this->syncCarStatusOnRentalChange($rental);
+            if ($statusChanged) {
+                $this->syncCarStatusOnRentalChange($rental, $oldStatus);
                 $car = Car::find($rental->car_id);
 
                 $this->logRentalStatusChange(
@@ -112,12 +128,21 @@ class RentalService
     public function delete(Rental $rental): void
     {
         DB::transaction(function () use ($rental) {
+            // Re-read under lock: the passed model may be stale (status changed concurrently).
+            $rental = Rental::lockForUpdate()->find($rental->id);
+
+            if (! $rental) {
+                return;
+            }
+
             $car = Car::lockForUpdate()->find($rental->car_id);
+            $wasActive = $rental->status === RentalStatus::ACTIVE;
 
             $rental->delete();
 
-            // Aktif kiralama silinirse aracı serbest bırak
-            if ($car && $car->status === CarStatus::RENTED) {
+            // Yalnızca aktif kiralama silinirse aracı serbest bırak
+            // (eski/pasif kayıt silinirken başka bir aktif kiralamanın aracı serbest kalmamalı).
+            if ($wasActive && $car && $car->status === CarStatus::RENTED) {
                 $car->update(['status' => CarStatus::AVAILABLE]);
             }
         });
@@ -126,7 +151,7 @@ class RentalService
     /**
      * Kiralama durumuna göre araç status'unu senkronize eder.
      */
-    private function syncCarStatusOnRentalChange(Rental $rental): void
+    private function syncCarStatusOnRentalChange(Rental $rental, RentalStatus $oldStatus): void
     {
         $car = Car::lockForUpdate()->find($rental->car_id);
 
@@ -134,11 +159,14 @@ class RentalService
             return;
         }
 
-        if (in_array($rental->status, [RentalStatus::CANCELLED, RentalStatus::COMPLETED], true)) {
+        // Araç yalnızca aktif bir kiralamadan çıkılırken serbest kalır;
+        // cancelled -> completed gibi geçişler araca dokunmaz.
+        if ($oldStatus === RentalStatus::ACTIVE
+            && in_array($rental->status, [RentalStatus::CANCELLED, RentalStatus::COMPLETED], true)) {
             $car->update(['status' => CarStatus::AVAILABLE]);
         }
 
-        if ($rental->status === RentalStatus::ACTIVE) {
+        if ($oldStatus !== RentalStatus::ACTIVE && $rental->status === RentalStatus::ACTIVE) {
             $car->update(['status' => CarStatus::RENTED]);
         }
     }

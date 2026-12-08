@@ -1,5 +1,26 @@
 name: mini-car-rental-api
 
+# Local development stack. Values below override .env so existing .env files keep
+# working. Credentials are local-only development defaults; override them with
+# shell/.env variables if you expose this stack beyond your machine.
+x-fleetrent-env: &fleetrent-env
+  APP_NAME: FleetRent
+  PHP_CLI_SERVER_WORKERS: "4"
+  OVERDUE_CHECK_CRON: ${OVERDUE_CHECK_CRON:-0 * * * *}
+  QUEUE_CONNECTION: redis
+  MAIL_MAILER: smtp
+  MAIL_HOST: mailpit
+  MAIL_PORT: "1025"
+  MAIL_FROM_ADDRESS: noreply@fleetrent.test
+  MAIL_FROM_NAME: FleetRent
+  VEHICLE_IMAGE_DISK: vehicle_images
+  AWS_ACCESS_KEY_ID: ${RUSTFS_ACCESS_KEY:-fleetrent-dev-access}
+  AWS_SECRET_ACCESS_KEY: ${RUSTFS_SECRET_KEY:-fleetrent-dev-secret-key}
+  AWS_DEFAULT_REGION: us-east-1
+  AWS_BUCKET: fleetrent-vehicle-images
+  AWS_ENDPOINT: http://rustfs:9000
+  AWS_USE_PATH_STYLE_ENDPOINT: "true"
+
 services:
   app:
     build:
@@ -14,12 +35,18 @@ services:
       - .:/var/www/html
     env_file:
       - .env
+    environment: *fleetrent-env
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
-    command: php artisan serve --host=0.0.0.0 --port=8000
+      rustfs:
+        condition: service_healthy
+    # `artisan serve` drops container env vars and re-reads .env, which would ignore the
+    # queue/mail/S3 settings above. The built-in server (same router script) inherits them.
+    working_dir: /var/www/html/public
+    command: php -S 0.0.0.0:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://127.0.0.1:8000/up || exit 1"]
       interval: 10s
@@ -37,7 +64,106 @@ services:
       - .:/var/www/html
     env_file:
       - .env
+    environment: *fleetrent-env
     command: php artisan reverb:start
+
+  # Queue worker (Laravel Horizon). Processes the rental confirmation e-mail job.
+  horizon:
+    image: mini-car-rental-runtime
+    container_name: mini_car_rental_horizon
+    restart: unless-stopped
+    volumes:
+      - .:/var/www/html
+    env_file:
+      - .env
+    environment: *fleetrent-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+    command: php artisan horizon
+    healthcheck:
+      test: ["CMD-SHELL", "php artisan horizon:status | grep -q running"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+
+  # Runs `php artisan schedule:work` (overdue rentals check, see routes/console.php).
+  scheduler:
+    image: mini-car-rental-runtime
+    container_name: mini_car_rental_scheduler
+    restart: unless-stopped
+    volumes:
+      - .:/var/www/html
+    env_file:
+      - .env
+    environment: *fleetrent-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: php artisan schedule:work
+    healthcheck:
+      test: ["CMD-SHELL", "grep -q schedule:work /proc/1/cmdline"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Local SMTP sink. Mail is captured, never delivered. SMTP (1025) stays internal;
+  # the web UI is published on loopback only.
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    container_name: mini_car_rental_mailpit
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # S3-compatible object storage for vehicle images (local development only).
+  # No ports are published: the API reaches it on the compose network and streams
+  # images to clients. The admin console (9001) is intentionally not exposed.
+  rustfs:
+    image: rustfs/rustfs:1.0.7
+    container_name: mini_car_rental_rustfs
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-fleetrent-dev-access}
+      RUSTFS_SECRET_KEY: ${RUSTFS_SECRET_KEY:-fleetrent-dev-secret-key}
+    volumes:
+      - rustfs_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:9000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  # One-shot: creates the (private) bucket if it does not exist yet.
+  rustfs-init:
+    image: amazon/aws-cli:2.43.4
+    container_name: mini_car_rental_rustfs_init
+    depends_on:
+      rustfs:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: ${RUSTFS_ACCESS_KEY:-fleetrent-dev-access}
+      AWS_SECRET_ACCESS_KEY: ${RUSTFS_SECRET_KEY:-fleetrent-dev-secret-key}
+      AWS_DEFAULT_REGION: us-east-1
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        aws --endpoint-url http://rustfs:9000 s3api head-bucket --bucket fleetrent-vehicle-images
+        || aws --endpoint-url http://rustfs:9000 s3api create-bucket --bucket fleetrent-vehicle-images
+    restart: "no"
 
   frontend:
     image: node:22-alpine
@@ -89,3 +215,4 @@ volumes:
   postgres_data:
   redis_data:
   frontend_node_modules:
+  rustfs_data:

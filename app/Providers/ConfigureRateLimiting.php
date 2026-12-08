@@ -33,6 +33,17 @@ class ConfigureRateLimiting
             return Limit::perMinute(60)->by($request->ip());
         });
 
+        RateLimiter::for('vehicle-images', function (Request $request) {
+            if (self::disabled()) {
+                return Limit::none();
+            }
+
+            return Limit::perMinute(300)->by($request->ip());
+        });
+
+        // Horizon dashboard: also throttles Basic auth guessing. The dashboard polls often.
+        RateLimiter::for('horizon', fn (Request $request) => Limit::perMinute(300)->by($request->ip()));
+
         RateLimiter::for('auth-api', function (Request $request) {
             if (self::disabled()) {
                 return Limit::none();

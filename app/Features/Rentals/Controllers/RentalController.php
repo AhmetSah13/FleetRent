@@ -9,6 +9,7 @@ use App\Features\Rentals\Requests\UpdateRentalRequest;
 use App\Features\Rentals\Resources\RentalResource;
 use App\Features\Rentals\Services\RentalService;
 use App\Http\Controllers\Controller;
+use App\Jobs\SendRentalConfirmation;
 use App\Models\Rental;
 use App\Shared\Http\ApiResponse;
 use Illuminate\Http\JsonResponse;
@@ -19,7 +20,7 @@ use Throwable;
  * @group Rentals
  *
  * Kiralama CRUD API endpointleri. **Tüm endpointler Bearer token gerektirir** (`auth:sanctum`).
- * Admin ve normal kullanıcı erişebilir.
+ * **Yalnızca admin** erişebilir (müşteriler kullanıcı hesaplarına bağlı olmadığından sahiplik doğrulanamaz).
  */
 class RentalController extends Controller
 {
@@ -32,7 +33,7 @@ class RentalController extends Controller
      *
      * Kiralamaları sayfalı olarak listeler.
      *
-     * **Bearer token gerekir** — authenticated user veya admin.
+     * **Bearer token ve admin rolü gerekir.**
      *
      * @authenticated
      *
@@ -63,6 +64,10 @@ class RentalController extends Controller
      *   "success": false,
      *   "message": "Unauthenticated."
      * }
+     * @response 403 scenario="not admin" {
+     *   "success": false,
+     *   "message": "Forbidden."
+     * }
      */
     public function index(IndexRentalRequest $request): JsonResponse
     {
@@ -84,7 +89,7 @@ class RentalController extends Controller
      *
      * Tek bir kiralamanın detayını döner (araç ve müşteri özeti dahil).
      *
-     * **Bearer token gerekir** — authenticated user veya admin.
+     * **Bearer token ve admin rolü gerekir.**
      *
      * @authenticated
      *
@@ -118,6 +123,10 @@ class RentalController extends Controller
      *   "success": false,
      *   "message": "Unauthenticated."
      * }
+     * @response 403 scenario="not admin" {
+     *   "success": false,
+     *   "message": "Forbidden."
+     * }
      */
     public function show(Rental $rental): JsonResponse
     {
@@ -134,7 +143,7 @@ class RentalController extends Controller
      *
      * Yeni kiralama oluşturur. Toplam fiyat otomatik hesaplanır, araç `rented` durumuna geçer.
      *
-     * **Bearer token gerekir** — authenticated user veya admin.
+     * **Bearer token ve admin rolü gerekir.**
      *
      * @authenticated
      *
@@ -185,6 +194,17 @@ class RentalController extends Controller
             ]);
         }
 
+        // The rental is already committed. A queue/Redis outage must not turn a
+        // successful rental into an error response, so failures are only logged.
+        try {
+            SendRentalConfirmation::dispatch($rental->id);
+        } catch (Throwable $e) {
+            Log::warning('Rental confirmation dispatch failed', [
+                'rental_id' => $rental->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
+
         return ApiResponse::created(
             new RentalResource($rental),
             'Kiralama başarıyla oluşturuldu.'
@@ -194,18 +214,15 @@ class RentalController extends Controller
     /**
      * Update rental
      *
-     * Kiralamayı günceller. Durum `cancelled` veya `completed` olursa araç tekrar `available` yapılır.
+     * Kiralamayı günceller. Durum `cancelled` veya `completed` olursa araç tekrar `available` yapılır. `car_id`, `start_date` ve `end_date` değiştirilemez (422); gerekirse kiralamayı iptal edip yenisini oluşturun.
      *
-     * **Bearer token gerekir** — authenticated user veya admin.
+     * **Bearer token ve admin rolü gerekir.**
      *
      * @authenticated
      *
      * @urlParam rental integer required Kiralama ID. Example: 1
      *
-     * @bodyParam car_id integer optional Araç ID. Example: 1
      * @bodyParam customer_id integer optional Müşteri ID. Example: 1
-     * @bodyParam start_date string optional Başlangıç tarihi. Example: 2026-07-01
-     * @bodyParam end_date string optional Bitiş tarihi. Example: 2026-07-05
      * @bodyParam status string optional Durum: `active`, `completed`, `cancelled`. Example: completed
      *
      * @response 200 scenario="success" {
@@ -219,6 +236,10 @@ class RentalController extends Controller
      * @response 401 scenario="unauthenticated" {
      *   "success": false,
      *   "message": "Unauthenticated."
+     * }
+     * @response 403 scenario="not admin" {
+     *   "success": false,
+     *   "message": "Forbidden."
      * }
      */
     public function update(UpdateRentalRequest $request, Rental $rental): JsonResponse
@@ -236,7 +257,7 @@ class RentalController extends Controller
      *
      * Kiralamayı siler.
      *
-     * **Bearer token gerekir** — authenticated user veya admin.
+     * **Bearer token ve admin rolü gerekir.**
      *
      * @authenticated
      *
@@ -250,6 +271,10 @@ class RentalController extends Controller
      * @response 401 scenario="unauthenticated" {
      *   "success": false,
      *   "message": "Unauthenticated."
+     * }
+     * @response 403 scenario="not admin" {
+     *   "success": false,
+     *   "message": "Forbidden."
      * }
      */
     public function destroy(Rental $rental): JsonResponse

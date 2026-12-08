@@ -12,12 +12,13 @@ import { VehicleVisual } from '@/shared/components/VehicleVisual'
 import { Button } from '@/shared/components/Button'
 import { formatPrice } from '@/shared/lib/format'
 import { toApiError } from '@/shared/lib/errors'
-import { CarStatus } from '@/shared/types/enums'
+import { CarStatus, UserRole } from '@/shared/types/enums'
 
 export function CarDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated())
+  const isAdmin = useAuthStore((s) => s.user?.role === UserRole.ADMIN)
 
   const carQuery = useQuery({
     queryKey: ['cars', id],
@@ -48,7 +49,7 @@ export function CarDetailPage() {
   if (!carQuery.data) return null
 
   const car = carQuery.data.data
-  const canRent = isAuthenticated && car.status === CarStatus.AVAILABLE
+  const canRent = isAdmin && car.status === CarStatus.AVAILABLE
 
   return (
     <div className="space-y-6">
@@ -64,7 +65,7 @@ export function CarDetailPage() {
       />
 
       <div className="grid gap-6 lg:grid-cols-[1fr_420px]">
-        <VehicleVisual className="min-h-80" label={`${car.model} detay görseli`} />
+        <VehicleVisual className="min-h-80" label={`${car.model} detay görseli`} imageUrl={car.image_url} />
 
         <Card className="space-y-5">
           <div className="flex items-start justify-between gap-4">
@@ -112,7 +113,7 @@ export function CarDetailPage() {
           ) : (
             <Link to={isAuthenticated ? '/cars' : '/login'}>
               <Button variant="outline" className="w-full">
-                {isAuthenticated ? 'Uygun araçları görüntüle' : 'Kiralama için giriş yap'}
+                {isAuthenticated ? 'Uygun araçları görüntüle' : 'Giriş yap'}
               </Button>
             </Link>
           )}

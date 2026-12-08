@@ -1,6 +1,6 @@
-# Mini Car Rental — React Frontend
+# FleetRent — React Frontend
 
-Laravel Mini Car Rental API ile uyumlu React (Vite + TypeScript) arayüzü.
+FleetRent Laravel API ile uyumlu React (Vite + TypeScript) arayüzü.
 
 Sanctum Bearer token auth, admin/user rol ayrımı, public katalog, admin CRUD, kiralama yönetimi ve **Laravel Reverb** ile real-time araç listesi güncellemesi içerir.
 

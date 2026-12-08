@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta content="IE=edge,chrome=1" http-equiv="X-UA-Compatible">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-    <title>Mini Car Rental API</title>
+    <title>FleetRent API</title>
 
     <link href="https://fonts.googleapis.com/css?family=Open+Sans&display=swap" rel="stylesheet">
 
@@ -26,7 +26,7 @@
             </style>
 
     <script>
-        var tryItOutBaseUrl = "http://localhost:8000";
+        var tryItOutBaseUrl = "http://127.0.0.1:8080";
         var useCsrf = Boolean();
         var csrfUrl = "/sanctum/csrf-cookie";
     </script>
@@ -121,6 +121,9 @@
                                                                                 <li class="tocify-item level-2" data-unique="cars-GETapi-cars--id-">
                                 <a href="#cars-GETapi-cars--id-">Show car</a>
                             </li>
+                                                                                <li class="tocify-item level-2" data-unique="cars-GETapi-cars--car_id--image">
+                                <a href="#cars-GETapi-cars--car_id--image">Stream car image</a>
+                            </li>
                                                                                 <li class="tocify-item level-2" data-unique="cars-POSTapi-cars">
                                 <a href="#cars-POSTapi-cars">Create car</a>
                             </li>
@@ -132,6 +135,12 @@
                             </li>
                                                                                 <li class="tocify-item level-2" data-unique="cars-DELETEapi-cars--id-">
                                 <a href="#cars-DELETEapi-cars--id-">Delete car</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="cars-POSTapi-cars--car_id--image">
+                                <a href="#cars-POSTapi-cars--car_id--image">Upload car image</a>
+                            </li>
+                                                                                <li class="tocify-item level-2" data-unique="cars-DELETEapi-cars--car_id--image">
+                                <a href="#cars-DELETEapi-cars--car_id--image">Delete car image</a>
                             </li>
                                                                         </ul>
                             </ul>
@@ -188,7 +197,7 @@
     </ul>
 
     <ul class="toc-footer" id="last-updated">
-        <li>Last updated: July 2, 2026</li>
+        <li>Last updated: December 8, 2026</li>
     </ul>
 </div>
 
@@ -281,7 +290,7 @@ Token, <code>Authorization: Bearer {token}</code> header'ı ile kullanılır.</p
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost:8000/api/auth/register" \
+    "http://127.0.0.1:8080/api/auth/register" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
@@ -295,7 +304,7 @@ Token, <code>Authorization: Bearer {token}</code> header'ı ile kullanılır.</p
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/auth/register"
+    "http://127.0.0.1:8080/api/auth/register"
 );
 
 const headers = {
@@ -501,7 +510,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost:8000/api/auth/login" \
+    "http://127.0.0.1:8080/api/auth/login" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
@@ -513,7 +522,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/auth/login"
+    "http://127.0.0.1:8080/api/auth/login"
 );
 
 const headers = {
@@ -702,7 +711,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost:8000/api/auth/me" \
+    --get "http://127.0.0.1:8080/api/auth/me" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -710,7 +719,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/auth/me"
+    "http://127.0.0.1:8080/api/auth/me"
 );
 
 const headers = {
@@ -857,7 +866,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost:8000/api/auth/logout" \
+    "http://127.0.0.1:8080/api/auth/logout" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -865,7 +874,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/auth/logout"
+    "http://127.0.0.1:8080/api/auth/logout"
 );
 
 const headers = {
@@ -1008,7 +1017,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost:8000/api/brands?per_page=15" \
+    --get "http://127.0.0.1:8080/api/brands?per_page=15" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
@@ -1019,7 +1028,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/brands"
+    "http://127.0.0.1:8080/api/brands"
 );
 
 const params = {
@@ -1185,14 +1194,14 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost:8000/api/brands/1" \
+    --get "http://127.0.0.1:8080/api/brands/16" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/brands/1"
+    "http://127.0.0.1:8080/api/brands/16"
 );
 
 const headers = {
@@ -1315,10 +1324,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="GETapi-brands--id-"
-               value="1"
+               value="16"
                data-component="url">
     <br>
-<p>The ID of the brand. Example: <code>1</code></p>
+<p>The ID of the brand. Example: <code>16</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>brand</code></b>&nbsp;&nbsp;
@@ -1349,7 +1358,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost:8000/api/brands" \
+    "http://127.0.0.1:8080/api/brands" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -1362,7 +1371,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/brands"
+    "http://127.0.0.1:8080/api/brands"
 );
 
 const headers = {
@@ -1562,7 +1571,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://localhost:8000/api/brands/1" \
+    "http://127.0.0.1:8080/api/brands/16" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -1575,7 +1584,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/brands/1"
+    "http://127.0.0.1:8080/api/brands/16"
 );
 
 const headers = {
@@ -1725,10 +1734,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="PUTapi-brands--id-"
-               value="1"
+               value="16"
                data-component="url">
     <br>
-<p>The ID of the brand. Example: <code>1</code></p>
+<p>The ID of the brand. Example: <code>16</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>brand</code></b>&nbsp;&nbsp;
@@ -1784,7 +1793,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PATCH \
-    "http://localhost:8000/api/brands/1" \
+    "http://127.0.0.1:8080/api/brands/16" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -1797,7 +1806,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/brands/1"
+    "http://127.0.0.1:8080/api/brands/16"
 );
 
 const headers = {
@@ -1947,10 +1956,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="brand_id"                data-endpoint="PATCHapi-brands--brand_id-"
-               value="1"
+               value="16"
                data-component="url">
     <br>
-<p>The ID of the brand. Example: <code>1</code></p>
+<p>The ID of the brand. Example: <code>16</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>brand</code></b>&nbsp;&nbsp;
@@ -2006,7 +2015,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "http://localhost:8000/api/brands/1" \
+    "http://127.0.0.1:8080/api/brands/16" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -2014,7 +2023,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/brands/1"
+    "http://127.0.0.1:8080/api/brands/16"
 );
 
 const headers = {
@@ -2155,10 +2164,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="DELETEapi-brands--id-"
-               value="1"
+               value="16"
                data-component="url">
     <br>
-<p>The ID of the brand. Example: <code>1</code></p>
+<p>The ID of the brand. Example: <code>16</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>brand</code></b>&nbsp;&nbsp;
@@ -2192,7 +2201,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost:8000/api/cars?brand_id=1&amp;status=available&amp;min_price=500&amp;max_price=1500&amp;sort_by=daily_price&amp;sort_direction=asc&amp;per_page=15" \
+    --get "http://127.0.0.1:8080/api/cars?brand_id=1&amp;status=available&amp;min_price=500&amp;max_price=1500&amp;sort_by=daily_price&amp;sort_direction=asc&amp;per_page=15" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
@@ -2209,7 +2218,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/cars"
+    "http://127.0.0.1:8080/api/cars"
 );
 
 const params = {
@@ -2541,14 +2550,14 @@ Must be one of:
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost:8000/api/cars/1" \
+    --get "http://127.0.0.1:8080/api/cars/16" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
 
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/cars/1"
+    "http://127.0.0.1:8080/api/cars/16"
 );
 
 const headers = {
@@ -2668,10 +2677,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="GETapi-cars--id-"
-               value="1"
+               value="16"
                data-component="url">
     <br>
-<p>The ID of the car. Example: <code>1</code></p>
+<p>The ID of the car. Example: <code>16</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>car</code></b>&nbsp;&nbsp;
@@ -2680,6 +2689,169 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="car"                data-endpoint="GETapi-cars--id-"
+               value="1"
+               data-component="url">
+    <br>
+<p>Araç ID. Example: <code>1</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="cars-GETapi-cars--car_id--image">Stream car image</h2>
+
+<p>
+</p>
+
+<p>Aracın görselini döner. Bucket private'tır; görsel API üzerinden stream edilir.</p>
+<p><strong>Auth gerekmez</strong> — araç bilgileri de public'tir.</p>
+
+<span id="example-requests-GETapi-cars--car_id--image">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request GET \
+    --get "http://127.0.0.1:8080/api/cars/16/image" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8080/api/cars/16/image"
+);
+
+const headers = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "GET",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-GETapi-cars--car_id--image">
+            <blockquote>
+            <p>Example response (404, no image):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Bu ara&ccedil; i&ccedil;in g&ouml;rsel bulunamadı.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (500):</p>
+        </blockquote>
+                <details class="annotation">
+            <summary style="cursor: pointer;">
+                <small onclick="textContent = parentElement.parentElement.open ? 'Show headers' : 'Hide headers'">Show headers</small>
+            </summary>
+            <pre><code class="language-http">cache-control: no-cache, private
+content-type: application/json
+access-control-allow-origin: *
+ </code></pre></details>         <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;Server Error&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-GETapi-cars--car_id--image" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-GETapi-cars--car_id--image"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-GETapi-cars--car_id--image"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-GETapi-cars--car_id--image" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-GETapi-cars--car_id--image">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-GETapi-cars--car_id--image" data-method="GET"
+      data-path="api/cars/{car_id}/image"
+      data-authed="0"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('GETapi-cars--car_id--image', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-GETapi-cars--car_id--image"
+                    onclick="tryItOut('GETapi-cars--car_id--image');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-GETapi-cars--car_id--image"
+                    onclick="cancelTryOut('GETapi-cars--car_id--image');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-GETapi-cars--car_id--image"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-green">GET</small>
+            <b><code>api/cars/{car_id}/image</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="GETapi-cars--car_id--image"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="GETapi-cars--car_id--image"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>car_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="car_id"                data-endpoint="GETapi-cars--car_id--image"
+               value="16"
+               data-component="url">
+    <br>
+<p>The ID of the car. Example: <code>16</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>car</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="car"                data-endpoint="GETapi-cars--car_id--image"
                value="1"
                data-component="url">
     <br>
@@ -2702,7 +2874,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost:8000/api/cars" \
+    "http://127.0.0.1:8080/api/cars" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -2719,7 +2891,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/cars"
+    "http://127.0.0.1:8080/api/cars"
 );
 
 const headers = {
@@ -2973,7 +3145,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://localhost:8000/api/cars/1" \
+    "http://127.0.0.1:8080/api/cars/16" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -2990,7 +3162,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/cars/1"
+    "http://127.0.0.1:8080/api/cars/16"
 );
 
 const headers = {
@@ -3144,10 +3316,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="PUTapi-cars--id-"
-               value="1"
+               value="16"
                data-component="url">
     <br>
-<p>The ID of the car. Example: <code>1</code></p>
+<p>The ID of the car. Example: <code>16</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>car</code></b>&nbsp;&nbsp;
@@ -3251,7 +3423,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PATCH \
-    "http://localhost:8000/api/cars/1" \
+    "http://127.0.0.1:8080/api/cars/16" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -3268,7 +3440,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/cars/1"
+    "http://127.0.0.1:8080/api/cars/16"
 );
 
 const headers = {
@@ -3422,10 +3594,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="car_id"                data-endpoint="PATCHapi-cars--car_id-"
-               value="1"
+               value="16"
                data-component="url">
     <br>
-<p>The ID of the car. Example: <code>1</code></p>
+<p>The ID of the car. Example: <code>16</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>car</code></b>&nbsp;&nbsp;
@@ -3529,7 +3701,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "http://localhost:8000/api/cars/1" \
+    "http://127.0.0.1:8080/api/cars/16" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -3537,7 +3709,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/cars/1"
+    "http://127.0.0.1:8080/api/cars/16"
 );
 
 const headers = {
@@ -3678,10 +3850,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="DELETEapi-cars--id-"
-               value="1"
+               value="16"
                data-component="url">
     <br>
-<p>The ID of the car. Example: <code>1</code></p>
+<p>The ID of the car. Example: <code>16</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>car</code></b>&nbsp;&nbsp;
@@ -3690,6 +3862,379 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="car"                data-endpoint="DELETEapi-cars--id-"
+               value="1"
+               data-component="url">
+    <br>
+<p>Araç ID. Example: <code>1</code></p>
+            </div>
+                    </form>
+
+                    <h2 id="cars-POSTapi-cars--car_id--image">Upload car image</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Aracın görselini yükler veya değiştirir (araç başına tek görsel). JPEG, PNG veya WebP; en fazla 2 MB.</p>
+<p><strong>Admin yetkisi gerekir</strong> — Bearer token + <code>admin</code> rolü. <code>multipart/form-data</code> ile gönderilir.</p>
+
+<span id="example-requests-POSTapi-cars--car_id--image">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request POST \
+    "http://127.0.0.1:8080/api/cars/16/image" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: multipart/form-data" \
+    --header "Accept: application/json" \
+    --form "image=@/tmp/phpb75q9rrldlpo7NWEdBX" </code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8080/api/cars/16/image"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "multipart/form-data",
+    "Accept": "application/json",
+};
+
+const body = new FormData();
+body.append('image', document.querySelector('input[name="image"]').files[0]);
+
+fetch(url, {
+    method: "POST",
+    headers,
+    body,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-POSTapi-cars--car_id--image">
+            <blockquote>
+            <p>Example response (200, success):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Ara&ccedil; g&ouml;rseli başarıyla kaydedildi.&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 1,
+        &quot;image_url&quot;: &quot;http://127.0.0.1:8080/api/cars/1/image?v=1a2b3c4d&quot;
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (422, validation error):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;message&quot;: &quot;The image field must be an image.&quot;,
+    &quot;errors&quot;: {
+        &quot;image&quot;: [
+            &quot;The image field must be an image.&quot;
+        ]
+    }
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (503, storage unavailable):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;G&ouml;rsel depolama servisine şu an ulaşılamıyor.&quot;
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-POSTapi-cars--car_id--image" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-POSTapi-cars--car_id--image"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-POSTapi-cars--car_id--image"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-POSTapi-cars--car_id--image" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-POSTapi-cars--car_id--image">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-POSTapi-cars--car_id--image" data-method="POST"
+      data-path="api/cars/{car_id}/image"
+      data-authed="1"
+      data-hasfiles="1"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('POSTapi-cars--car_id--image', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-POSTapi-cars--car_id--image"
+                    onclick="tryItOut('POSTapi-cars--car_id--image');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-POSTapi-cars--car_id--image"
+                    onclick="cancelTryOut('POSTapi-cars--car_id--image');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-POSTapi-cars--car_id--image"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-black">POST</small>
+            <b><code>api/cars/{car_id}/image</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="POSTapi-cars--car_id--image"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="POSTapi-cars--car_id--image"
+               value="multipart/form-data"
+               data-component="header">
+    <br>
+<p>Example: <code>multipart/form-data</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="POSTapi-cars--car_id--image"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>car_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="car_id"                data-endpoint="POSTapi-cars--car_id--image"
+               value="16"
+               data-component="url">
+    <br>
+<p>The ID of the car. Example: <code>16</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>car</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="car"                data-endpoint="POSTapi-cars--car_id--image"
+               value="1"
+               data-component="url">
+    <br>
+<p>Araç ID. Example: <code>1</code></p>
+            </div>
+                            <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
+        <div style=" padding-left: 28px;  clear: unset;">
+            <b style="line-height: 2;"><code>image</code></b>&nbsp;&nbsp;
+<small>file</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="file" style="display: none"
+                              name="image"                data-endpoint="POSTapi-cars--car_id--image"
+               value=""
+               data-component="body">
+    <br>
+<p>Görsel dosyası (jpg, png, webp; en fazla 2048 KB; 200x120 – 4000x4000 px). Example: <code>/tmp/phpb75q9rrldlpo7NWEdBX</code></p>
+        </div>
+        </form>
+
+                    <h2 id="cars-DELETEapi-cars--car_id--image">Delete car image</h2>
+
+<p>
+<small class="badge badge-darkred">requires authentication</small>
+</p>
+
+<p>Aracın görselini siler.</p>
+<p><strong>Admin yetkisi gerekir</strong> — Bearer token + <code>admin</code> rolü.</p>
+
+<span id="example-requests-DELETEapi-cars--car_id--image">
+<blockquote>Example request:</blockquote>
+
+
+<div class="bash-example">
+    <pre><code class="language-bash">curl --request DELETE \
+    "http://127.0.0.1:8080/api/cars/16/image" \
+    --header "Authorization: Bearer {YOUR_TOKEN}" \
+    --header "Content-Type: application/json" \
+    --header "Accept: application/json"</code></pre></div>
+
+
+<div class="javascript-example">
+    <pre><code class="language-javascript">const url = new URL(
+    "http://127.0.0.1:8080/api/cars/16/image"
+);
+
+const headers = {
+    "Authorization": "Bearer {YOUR_TOKEN}",
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+};
+
+
+fetch(url, {
+    method: "DELETE",
+    headers,
+}).then(response =&gt; response.json());</code></pre></div>
+
+</span>
+
+<span id="example-responses-DELETEapi-cars--car_id--image">
+            <blockquote>
+            <p>Example response (200, success):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: true,
+    &quot;message&quot;: &quot;Ara&ccedil; g&ouml;rseli silindi.&quot;,
+    &quot;data&quot;: {
+        &quot;id&quot;: 1,
+        &quot;image_url&quot;: null
+    }
+}</code>
+ </pre>
+    </span>
+<span id="execution-results-DELETEapi-cars--car_id--image" hidden>
+    <blockquote>Received response<span
+                id="execution-response-status-DELETEapi-cars--car_id--image"></span>:
+    </blockquote>
+    <pre class="json"><code id="execution-response-content-DELETEapi-cars--car_id--image"
+      data-empty-response-text="<Empty response>" style="max-height: 400px;"></code></pre>
+</span>
+<span id="execution-error-DELETEapi-cars--car_id--image" hidden>
+    <blockquote>Request failed with error:</blockquote>
+    <pre><code id="execution-error-message-DELETEapi-cars--car_id--image">
+
+Tip: Check that you&#039;re properly connected to the network.
+If you&#039;re a maintainer of ths API, verify that your API is running and you&#039;ve enabled CORS.
+You can check the Dev Tools console for debugging information.</code></pre>
+</span>
+<form id="form-DELETEapi-cars--car_id--image" data-method="DELETE"
+      data-path="api/cars/{car_id}/image"
+      data-authed="1"
+      data-hasfiles="0"
+      data-isarraybody="0"
+      autocomplete="off"
+      onsubmit="event.preventDefault(); executeTryOut('DELETEapi-cars--car_id--image', this);">
+    <h3>
+        Request&nbsp;&nbsp;&nbsp;
+                    <button type="button"
+                    style="background-color: #8fbcd4; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-tryout-DELETEapi-cars--car_id--image"
+                    onclick="tryItOut('DELETEapi-cars--car_id--image');">Try it out ⚡
+            </button>
+            <button type="button"
+                    style="background-color: #c97a7e; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-canceltryout-DELETEapi-cars--car_id--image"
+                    onclick="cancelTryOut('DELETEapi-cars--car_id--image');" hidden>Cancel 🛑
+            </button>&nbsp;&nbsp;
+            <button type="submit"
+                    style="background-color: #6ac174; padding: 5px 10px; border-radius: 5px; border-width: thin;"
+                    id="btn-executetryout-DELETEapi-cars--car_id--image"
+                    data-initial-text="Send Request 💥"
+                    data-loading-text="⏱ Sending..."
+                    hidden>Send Request 💥
+            </button>
+            </h3>
+            <p>
+            <small class="badge badge-red">DELETE</small>
+            <b><code>api/cars/{car_id}/image</code></b>
+        </p>
+                <h4 class="fancy-heading-panel"><b>Headers</b></h4>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Authorization</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Authorization" class="auth-value"               data-endpoint="DELETEapi-cars--car_id--image"
+               value="Bearer {YOUR_TOKEN}"
+               data-component="header">
+    <br>
+<p>Example: <code>Bearer {YOUR_TOKEN}</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Content-Type</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Content-Type"                data-endpoint="DELETEapi-cars--car_id--image"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                                <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>Accept</code></b>&nbsp;&nbsp;
+&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="text" style="display: none"
+                              name="Accept"                data-endpoint="DELETEapi-cars--car_id--image"
+               value="application/json"
+               data-component="header">
+    <br>
+<p>Example: <code>application/json</code></p>
+            </div>
+                        <h4 class="fancy-heading-panel"><b>URL Parameters</b></h4>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>car_id</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="car_id"                data-endpoint="DELETEapi-cars--car_id--image"
+               value="16"
+               data-component="url">
+    <br>
+<p>The ID of the car. Example: <code>16</code></p>
+            </div>
+                    <div style="padding-left: 28px; clear: unset;">
+                <b style="line-height: 2;"><code>car</code></b>&nbsp;&nbsp;
+<small>integer</small>&nbsp;
+ &nbsp;
+ &nbsp;
+                <input type="number" style="display: none"
+               step="any"               name="car"                data-endpoint="DELETEapi-cars--car_id--image"
                value="1"
                data-component="url">
     <br>
@@ -3716,7 +4261,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost:8000/api/customers?per_page=15" \
+    --get "http://127.0.0.1:8080/api/customers?per_page=15" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -3728,7 +4273,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/customers"
+    "http://127.0.0.1:8080/api/customers"
 );
 
 const params = {
@@ -3927,7 +4472,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost:8000/api/customers" \
+    "http://127.0.0.1:8080/api/customers" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -3941,7 +4486,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/customers"
+    "http://127.0.0.1:8080/api/customers"
 );
 
 const headers = {
@@ -4153,7 +4698,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost:8000/api/customers/1" \
+    --get "http://127.0.0.1:8080/api/customers/16" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -4161,7 +4706,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/customers/1"
+    "http://127.0.0.1:8080/api/customers/16"
 );
 
 const headers = {
@@ -4307,10 +4852,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="GETapi-customers--id-"
-               value="1"
+               value="16"
                data-component="url">
     <br>
-<p>The ID of the customer. Example: <code>1</code></p>
+<p>The ID of the customer. Example: <code>16</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>customer</code></b>&nbsp;&nbsp;
@@ -4341,7 +4886,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://localhost:8000/api/customers/1" \
+    "http://127.0.0.1:8080/api/customers/16" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -4355,7 +4900,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/customers/1"
+    "http://127.0.0.1:8080/api/customers/16"
 );
 
 const headers = {
@@ -4510,10 +5055,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="PUTapi-customers--id-"
-               value="1"
+               value="16"
                data-component="url">
     <br>
-<p>The ID of the customer. Example: <code>1</code></p>
+<p>The ID of the customer. Example: <code>16</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>customer</code></b>&nbsp;&nbsp;
@@ -4581,7 +5126,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "http://localhost:8000/api/customers/1" \
+    "http://127.0.0.1:8080/api/customers/16" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -4589,7 +5134,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/customers/1"
+    "http://127.0.0.1:8080/api/customers/16"
 );
 
 const headers = {
@@ -4730,10 +5275,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="DELETEapi-customers--id-"
-               value="1"
+               value="16"
                data-component="url">
     <br>
-<p>The ID of the customer. Example: <code>1</code></p>
+<p>The ID of the customer. Example: <code>16</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>customer</code></b>&nbsp;&nbsp;
@@ -4752,7 +5297,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
                 <h1 id="rentals">Rentals</h1>
 
     <p>Kiralama CRUD API endpointleri. <strong>Tüm endpointler Bearer token gerektirir</strong> (<code>auth:sanctum</code>).
-Admin ve normal kullanıcı erişebilir.</p>
+<strong>Yalnızca admin</strong> erişebilir (müşteriler kullanıcı hesaplarına bağlı olmadığından sahiplik doğrulanamaz).</p>
 
                                 <h2 id="rentals-GETapi-rentals">List rentals</h2>
 
@@ -4761,7 +5306,7 @@ Admin ve normal kullanıcı erişebilir.</p>
 </p>
 
 <p>Kiralamaları sayfalı olarak listeler.</p>
-<p><strong>Bearer token gerekir</strong> — authenticated user veya admin.</p>
+<p><strong>Bearer token ve admin rolü gerekir.</strong></p>
 
 <span id="example-requests-GETapi-rentals">
 <blockquote>Example request:</blockquote>
@@ -4769,7 +5314,7 @@ Admin ve normal kullanıcı erişebilir.</p>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost:8000/api/rentals?per_page=15" \
+    --get "http://127.0.0.1:8080/api/rentals?per_page=15" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -4781,7 +5326,7 @@ Admin ve normal kullanıcı erişebilir.</p>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/rentals"
+    "http://127.0.0.1:8080/api/rentals"
 );
 
 const params = {
@@ -4844,6 +5389,16 @@ fetch(url, {
 <code class="language-json" style="max-height: 300px;">{
     &quot;success&quot;: false,
     &quot;message&quot;: &quot;Unauthenticated.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, not admin):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Forbidden.&quot;
 }</code>
  </pre>
     </span>
@@ -4965,7 +5520,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 </p>
 
 <p>Yeni kiralama oluşturur. Toplam fiyat otomatik hesaplanır, araç <code>rented</code> durumuna geçer.</p>
-<p><strong>Bearer token gerekir</strong> — authenticated user veya admin.</p>
+<p><strong>Bearer token ve admin rolü gerekir.</strong></p>
 
 <span id="example-requests-POSTapi-rentals">
 <blockquote>Example request:</blockquote>
@@ -4973,7 +5528,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request POST \
-    "http://localhost:8000/api/rentals" \
+    "http://127.0.0.1:8080/api/rentals" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
@@ -4989,7 +5544,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/rentals"
+    "http://127.0.0.1:8080/api/rentals"
 );
 
 const headers = {
@@ -5222,7 +5777,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 </p>
 
 <p>Tek bir kiralamanın detayını döner (araç ve müşteri özeti dahil).</p>
-<p><strong>Bearer token gerekir</strong> — authenticated user veya admin.</p>
+<p><strong>Bearer token ve admin rolü gerekir.</strong></p>
 
 <span id="example-requests-GETapi-rentals--id-">
 <blockquote>Example request:</blockquote>
@@ -5230,7 +5785,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request GET \
-    --get "http://localhost:8000/api/rentals/1" \
+    --get "http://127.0.0.1:8080/api/rentals/16" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -5238,7 +5793,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/rentals/1"
+    "http://127.0.0.1:8080/api/rentals/16"
 );
 
 const headers = {
@@ -5294,6 +5849,16 @@ fetch(url, {
 <code class="language-json" style="max-height: 300px;">{
     &quot;success&quot;: false,
     &quot;message&quot;: &quot;Unauthenticated.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, not admin):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Forbidden.&quot;
 }</code>
  </pre>
     </span>
@@ -5388,10 +5953,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="GETapi-rentals--id-"
-               value="1"
+               value="16"
                data-component="url">
     <br>
-<p>The ID of the rental. Example: <code>1</code></p>
+<p>The ID of the rental. Example: <code>16</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>rental</code></b>&nbsp;&nbsp;
@@ -5413,8 +5978,8 @@ You can check the Dev Tools console for debugging information.</code></pre>
 <small class="badge badge-darkred">requires authentication</small>
 </p>
 
-<p>Kiralamayı günceller. Durum <code>cancelled</code> veya <code>completed</code> olursa araç tekrar <code>available</code> yapılır.</p>
-<p><strong>Bearer token gerekir</strong> — authenticated user veya admin.</p>
+<p>Kiralamayı günceller. Durum <code>cancelled</code> veya <code>completed</code> olursa araç tekrar <code>available</code> yapılır. <code>car_id</code>, <code>start_date</code> ve <code>end_date</code> değiştirilemez (422); gerekirse kiralamayı iptal edip yenisini oluşturun.</p>
+<p><strong>Bearer token ve admin rolü gerekir.</strong></p>
 
 <span id="example-requests-PUTapi-rentals--id-">
 <blockquote>Example request:</blockquote>
@@ -5422,15 +5987,12 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request PUT \
-    "http://localhost:8000/api/rentals/1" \
+    "http://127.0.0.1:8080/api/rentals/16" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json" \
     --data "{
-    \"car_id\": 1,
     \"customer_id\": 1,
-    \"start_date\": \"2026-07-01\",
-    \"end_date\": \"2026-07-05\",
     \"status\": \"completed\"
 }"
 </code></pre></div>
@@ -5438,7 +6000,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/rentals/1"
+    "http://127.0.0.1:8080/api/rentals/16"
 );
 
 const headers = {
@@ -5448,10 +6010,7 @@ const headers = {
 };
 
 let body = {
-    "car_id": 1,
     "customer_id": 1,
-    "start_date": "2026-07-01",
-    "end_date": "2026-07-05",
     "status": "completed"
 };
 
@@ -5486,6 +6045,16 @@ fetch(url, {
 <code class="language-json" style="max-height: 300px;">{
     &quot;success&quot;: false,
     &quot;message&quot;: &quot;Unauthenticated.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, not admin):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Forbidden.&quot;
 }</code>
  </pre>
     </span>
@@ -5584,10 +6153,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="PUTapi-rentals--id-"
-               value="1"
+               value="16"
                data-component="url">
     <br>
-<p>The ID of the rental. Example: <code>1</code></p>
+<p>The ID of the rental. Example: <code>16</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>rental</code></b>&nbsp;&nbsp;
@@ -5604,15 +6173,15 @@ You can check the Dev Tools console for debugging information.</code></pre>
                             <h4 class="fancy-heading-panel"><b>Body Parameters</b></h4>
         <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>car_id</code></b>&nbsp;&nbsp;
-<small>integer</small>&nbsp;
+<small>string</small>&nbsp;
 <i>optional</i> &nbsp;
  &nbsp;
-                <input type="number" style="display: none"
-               step="any"               name="car_id"                data-endpoint="PUTapi-rentals--id-"
-               value="1"
+                <input type="text" style="display: none"
+                              name="car_id"                data-endpoint="PUTapi-rentals--id-"
+               value=""
                data-component="body">
     <br>
-<p>optional Araç ID. Example: <code>1</code></p>
+
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>customer_id</code></b>&nbsp;&nbsp;
@@ -5633,10 +6202,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="start_date"                data-endpoint="PUTapi-rentals--id-"
-               value="2026-07-01"
+               value=""
                data-component="body">
     <br>
-<p>optional Başlangıç tarihi. Example: <code>2026-07-01</code></p>
+
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>end_date</code></b>&nbsp;&nbsp;
@@ -5645,10 +6214,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="text" style="display: none"
                               name="end_date"                data-endpoint="PUTapi-rentals--id-"
-               value="2026-07-05"
+               value=""
                data-component="body">
     <br>
-<p>optional Bitiş tarihi. Example: <code>2026-07-05</code></p>
+
         </div>
                 <div style=" padding-left: 28px;  clear: unset;">
             <b style="line-height: 2;"><code>status</code></b>&nbsp;&nbsp;
@@ -5671,7 +6240,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 </p>
 
 <p>Kiralamayı siler.</p>
-<p><strong>Bearer token gerekir</strong> — authenticated user veya admin.</p>
+<p><strong>Bearer token ve admin rolü gerekir.</strong></p>
 
 <span id="example-requests-DELETEapi-rentals--id-">
 <blockquote>Example request:</blockquote>
@@ -5679,7 +6248,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="bash-example">
     <pre><code class="language-bash">curl --request DELETE \
-    "http://localhost:8000/api/rentals/1" \
+    "http://127.0.0.1:8080/api/rentals/16" \
     --header "Authorization: Bearer {YOUR_TOKEN}" \
     --header "Content-Type: application/json" \
     --header "Accept: application/json"</code></pre></div>
@@ -5687,7 +6256,7 @@ You can check the Dev Tools console for debugging information.</code></pre>
 
 <div class="javascript-example">
     <pre><code class="language-javascript">const url = new URL(
-    "http://localhost:8000/api/rentals/1"
+    "http://127.0.0.1:8080/api/rentals/16"
 );
 
 const headers = {
@@ -5724,6 +6293,16 @@ fetch(url, {
 <code class="language-json" style="max-height: 300px;">{
     &quot;success&quot;: false,
     &quot;message&quot;: &quot;Unauthenticated.&quot;
+}</code>
+ </pre>
+            <blockquote>
+            <p>Example response (403, not admin):</p>
+        </blockquote>
+                <pre>
+
+<code class="language-json" style="max-height: 300px;">{
+    &quot;success&quot;: false,
+    &quot;message&quot;: &quot;Forbidden.&quot;
 }</code>
  </pre>
     </span>
@@ -5818,10 +6397,10 @@ You can check the Dev Tools console for debugging information.</code></pre>
  &nbsp;
                 <input type="number" style="display: none"
                step="any"               name="id"                data-endpoint="DELETEapi-rentals--id-"
-               value="1"
+               value="16"
                data-component="url">
     <br>
-<p>The ID of the rental. Example: <code>1</code></p>
+<p>The ID of the rental. Example: <code>16</code></p>
             </div>
                     <div style="padding-left: 28px; clear: unset;">
                 <b style="line-height: 2;"><code>rental</code></b>&nbsp;&nbsp;

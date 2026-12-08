@@ -21,6 +21,10 @@ class CarResource extends JsonResource
             'year' => $this->year,
             'daily_price' => $this->daily_price,
             'status' => $this->status?->value ?? $this->status,
+            // Streamed through the API (bucket is private). `?v=` busts caches when the image is replaced.
+            'image_url' => $this->image_path
+                ? route('cars.image', ['car' => $this->id, 'v' => substr(md5($this->image_path), 0, 8)])
+                : null,
             // İlişki yüklüyse marka özeti (whenLoaded gereksiz sorgu yapmaz)
             'brand' => $this->whenLoaded('brand', fn () => [
                 'id' => $this->brand->id,

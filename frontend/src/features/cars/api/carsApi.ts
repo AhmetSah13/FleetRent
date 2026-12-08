@@ -48,6 +48,20 @@ export const carsApi = {
     return normalizeApiResponse(data)
   },
 
+  async uploadImage(id: number, file: File) {
+    const body = new FormData()
+    body.append('image', file)
+    const { data } = await apiClient.post<ApiResponse<Car>>(`/cars/${id}/image`, body, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+    return normalizeApiResponse(data)
+  },
+
+  async removeImage(id: number) {
+    const { data } = await apiClient.delete<ApiResponse<Car>>(`/cars/${id}/image`)
+    return normalizeApiResponse(data)
+  },
+
   async remove(id: number) {
     const { data } = await apiClient.delete<ApiResponse<null>>(`/cars/${id}`)
     return normalizeApiResponse(data)

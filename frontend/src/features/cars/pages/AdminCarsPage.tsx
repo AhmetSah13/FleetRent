@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -83,6 +83,22 @@ export function AdminCarsPage() {
       queryClient.invalidateQueries({ queryKey: ['admin', 'cars'] })
       queryClient.invalidateQueries({ queryKey: ['cars'] })
       setDeleting(null)
+    },
+  })
+
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [imageTarget, setImageTarget] = useState<Car | null>(null)
+
+  const imageMutation = useMutation({
+    mutationFn: ({ id, file }: { id: number; file: File }) => carsApi.uploadImage(id, file),
+    onSuccess: (response) => {
+      toast.success(response.message)
+      queryClient.invalidateQueries({ queryKey: ['admin', 'cars'] })
+      queryClient.invalidateQueries({ queryKey: ['cars'] })
+    },
+    onError: (error) => {
+      const apiError = toApiError(error)
+      if (apiError.status === 422 || apiError.status === 503) toast.error(apiError.message)
     },
   })
 
@@ -197,6 +213,17 @@ export function AdminCarsPage() {
                       <Button size="sm" variant="secondary" onClick={() => startEdit(car)}>
                         Düzenle
                       </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        loading={imageMutation.isPending && imageTarget?.id === car.id}
+                        onClick={() => {
+                          setImageTarget(car)
+                          fileInputRef.current?.click()
+                        }}
+                      >
+                        {car.image_url ? 'Görseli değiştir' : 'Görsel yükle'}
+                      </Button>
                       <Button size="sm" variant="danger" onClick={() => setDeleting(car)}>
                         Sil
                       </Button>
@@ -213,6 +240,18 @@ export function AdminCarsPage() {
           ) : null}
         </Card>
       ) : null}
+
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        className="hidden"
+        onChange={(event) => {
+          const file = event.target.files?.[0]
+          if (file && imageTarget) imageMutation.mutate({ id: imageTarget.id, file })
+          event.target.value = ''
+        }}
+      />
 
       <ConfirmDialog
         open={Boolean(deleting)}

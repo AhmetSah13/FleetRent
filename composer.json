@@ -1,15 +1,17 @@
 {
-    "name": "learnphp/mini-car-rental-api",
+    "name": "fleetrent/fleet-rental-platform",
     "type": "project",
-    "description": "Mini Araç Kiralama REST API - Laravel öğrenme projesi",
+    "description": "FleetRent - Car Rental Management Platform",
     "keywords": ["laravel", "api", "car-rental"],
     "license": "MIT",
     "require": {
         "php": "^8.2",
         "laravel/framework": "^12.62",
+        "laravel/horizon": "^5.52",
         "laravel/reverb": "^1.0",
         "laravel/sanctum": "^4.3",
-        "laravel/tinker": "^2.9"
+        "laravel/tinker": "^2.9",
+        "league/flysystem-aws-s3-v3": "^3.0"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

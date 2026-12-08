@@ -19,10 +19,12 @@ class UpdateRentalRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'car_id' => ['sometimes', 'required', 'exists:cars,id'],
+            // Vehicle and dates are immutable after creation: changing them would require
+            // releasing the old car and recomputing the price. Cancel and re-create instead.
+            'car_id' => ['prohibited'],
             'customer_id' => ['sometimes', 'required', 'exists:customers,id'],
-            'start_date' => ['sometimes', 'required', 'date'],
-            'end_date' => ['sometimes', 'required', 'date', 'after_or_equal:start_date'],
+            'start_date' => ['prohibited'],
+            'end_date' => ['prohibited'],
             'status' => ['sometimes', Rule::in(RentalStatus::values())],
         ];
     }

@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| API Routes — Mini Araç Kiralama
+| API Routes — FleetRent
 |--------------------------------------------------------------------------
 */
 
@@ -35,6 +35,11 @@ Route::middleware('throttle:public-api')->group(function () {
     Route::get('/cars/{car}', [CarController::class, 'show'])->name('cars.show');
 });
 
+// Car images — public read, own limiter (a list page loads many images at once)
+Route::get('/cars/{car}/image', [CarController::class, 'image'])
+    ->middleware('throttle:vehicle-images')
+    ->name('cars.image');
+
 // Brands & Cars — admin write (throttle:auth-api)
 Route::middleware(['auth:sanctum', 'admin', 'throttle:auth-api'])->group(function () {
     Route::post('/brands', [BrandController::class, 'store'])->name('brands.store');
@@ -46,10 +51,13 @@ Route::middleware(['auth:sanctum', 'admin', 'throttle:auth-api'])->group(functio
     Route::put('/cars/{car}', [CarController::class, 'update'])->name('cars.update');
     Route::patch('/cars/{car}', [CarController::class, 'update']);
     Route::delete('/cars/{car}', [CarController::class, 'destroy'])->name('cars.destroy');
+    Route::post('/cars/{car}/image', [CarController::class, 'uploadImage'])->name('cars.image.upload');
+    Route::delete('/cars/{car}/image', [CarController::class, 'deleteImage'])->name('cars.image.delete');
 });
 
 // Customers — admin only (throttle:auth-api)
 Route::middleware(['auth:sanctum', 'admin', 'throttle:auth-api'])->apiResource('customers', CustomerController::class);
 
-// Rentals — authenticated users and admins (throttle:auth-api)
-Route::middleware(['auth:sanctum', 'throttle:auth-api'])->apiResource('rentals', RentalController::class);
+// Rentals — admin only (throttle:auth-api). Customers are not linked to user accounts,
+// so there is no secure ownership mechanism for non-admin users.
+Route::middleware(['auth:sanctum', 'admin', 'throttle:auth-api'])->apiResource('rentals', RentalController::class);

@@ -1,0 +1,419 @@
+{
+  "info": {
+    "name": "FleetRent API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run against an isolated test database (see scripts/run-api-checks.sh). Tokens are obtained at runtime and never stored."
+  },
+  "item": [
+    {
+      "name": "1. Auth: admin login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('login returns 200', () => pm.response.to.have.status(200));",
+              "const t = pm.response.json().data.token;",
+              "pm.test('token returned', () => pm.expect(t).to.be.a('string').and.not.empty);",
+              "pm.collectionVariables.set('adminToken', t);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Auth: user login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('login returns 200', () => pm.response.to.have.status(200));",
+              "const t = pm.response.json().data.token;",
+              "pm.test('token returned', () => pm.expect(t).to.be.a('string').and.not.empty);",
+              "pm.collectionVariables.set('userToken', t);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Public vehicle listing",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/cars?status=available&per_page=15"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 and success envelope', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().success).to.eql(true); });",
+              "const cars = pm.response.json().data;",
+              "pm.test('has available cars', () => pm.expect(cars).to.be.an('array').that.is.not.empty);",
+              "pm.test('response time < 10000ms (sanity bound; k6 measures latency)', () => pm.expect(pm.response.responseTime).to.be.below(10000));",
+              "pm.collectionVariables.set('carId', cars[0].id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Admin creates synthetic customer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/customers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Newman Synthetic\",\n  \"email\": \"newman-{{$timestamp}}@example.test\",\n  \"phone\": null\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('customerId', pm.response.json().data.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Unauthorized: rentals without token",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/rentals"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401 unauthenticated', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5b. Forbidden: rentals with a non-admin user token",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{userToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/rentals"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('403 forbidden for non-admin', () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Validation: end date before start date",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/rentals",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"car_id\": \"{{carId}}\",\n  \"customer_id\": \"{{customerId}}\",\n  \"start_date\": \"2026-12-12\",\n  \"end_date\": \"2026-12-10\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('422 validation error', () => pm.response.to.have.status(422));",
+              "pm.test('error names end_date', () => pm.expect(pm.response.json().errors).to.have.property('end_date'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Authorized rental creation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/rentals",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"car_id\": \"{{carId}}\",\n  \"customer_id\": \"{{customerId}}\",\n  \"start_date\": \"2026-12-10\",\n  \"end_date\": \"2026-12-12\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 created', () => pm.response.to.have.status(201));",
+              "const d = pm.response.json().data;",
+              "pm.test('active rental with computed price', () => { pm.expect(d.status).to.eql('active'); pm.expect(parseFloat(d.total_price)).to.be.above(0); });",
+              "pm.collectionVariables.set('rentalId', d.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Unavailable vehicle rental attempt",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/rentals",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"car_id\": \"{{carId}}\",\n  \"customer_id\": \"{{customerId}}\",\n  \"start_date\": \"2026-12-10\",\n  \"end_date\": \"2026-12-12\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 car not available', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Rental retrieval",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/rentals/{{rentalId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "pm.test('same rental and car', () => { const d = pm.response.json().data; pm.expect(String(d.id)).to.eql(String(pm.collectionVariables.get('rentalId'))); pm.expect(String(d.car_id)).to.eql(String(pm.collectionVariables.get('carId'))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Rental completion",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/rentals/{{rentalId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"completed\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 completed', () => { pm.response.to.have.status(200); pm.expect(pm.response.json().data.status).to.eql('completed'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Vehicle is available again",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/cars/{{carId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('car released', () => pm.expect(pm.response.json().data.status).to.eql('available'));"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "userToken",
+      "value": ""
+    },
+    {
+      "key": "carId",
+      "value": ""
+    },
+    {
+      "key": "customerId",
+      "value": ""
+    },
+    {
+      "key": "rentalId",
+      "value": ""
+    }
+  ]
+}

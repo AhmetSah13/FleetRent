@@ -276,7 +276,7 @@ endpoints:
         name: id
         description: 'The ID of the car.'
         required: true
-        example: 1
+        example: 16
         type: integer
         enumValues: []
         exampleWasSpecified: false
@@ -294,7 +294,7 @@ endpoints:
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      id: 1
+      id: 16
       car: 1
     queryParameters: []
     cleanQueryParameters: []
@@ -325,6 +325,88 @@ endpoints:
           }
         headers: []
         description: success
+    responseFields: []
+    auth: []
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - GET
+    uri: 'api/cars/{car_id}/image'
+    metadata:
+      custom: []
+      groupName: Cars
+      groupDescription: |-
+
+        Araç CRUD API endpointleri. Listeleme filtreleri CarService üzerinden uygulanır.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Stream car image'
+      description: |-
+        Aracın görselini döner. Bucket private'tır; görsel API üzerinden stream edilir.
+
+        **Auth gerekmez** — araç bilgileri de public'tir.
+      authenticated: false
+      deprecated: false
+    headers:
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      car_id:
+        custom: []
+        name: car_id
+        description: 'The ID of the car.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      car:
+        custom: []
+        name: car
+        description: 'Araç ID.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      car_id: 16
+      car: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 404
+        content: |-
+          {
+            "success": false,
+            "message": "Bu araç için görsel bulunamadı."
+          }
+        headers: []
+        description: 'no image'
+      -
+        custom: []
+        status: 500
+        content: |-
+          {
+              "message": "Server Error"
+          }
+        headers:
+          cache-control: 'no-cache, private'
+          content-type: application/json
+          access-control-allow-origin: '*'
+        description: null
     responseFields: []
     auth: []
     controller: null
@@ -523,7 +605,7 @@ endpoints:
         name: id
         description: 'The ID of the car.'
         required: true
-        example: 1
+        example: 16
         type: integer
         enumValues: []
         exampleWasSpecified: false
@@ -541,7 +623,7 @@ endpoints:
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      id: 1
+      id: 16
       car: 1
     queryParameters: []
     cleanQueryParameters: []
@@ -694,7 +776,7 @@ endpoints:
         name: car_id
         description: 'The ID of the car.'
         required: true
-        example: 1
+        example: 16
         type: integer
         enumValues: []
         exampleWasSpecified: false
@@ -712,7 +794,7 @@ endpoints:
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      car_id: 1
+      car_id: 16
       car: 1
     queryParameters: []
     cleanQueryParameters: []
@@ -865,7 +947,7 @@ endpoints:
         name: id
         description: 'The ID of the car.'
         required: true
-        example: 1
+        example: 16
         type: integer
         enumValues: []
         exampleWasSpecified: false
@@ -883,7 +965,7 @@ endpoints:
         nullable: false
         deprecated: false
     cleanUrlParameters:
-      id: 1
+      id: 16
       car: 1
     queryParameters: []
     cleanQueryParameters: []
@@ -922,6 +1004,188 @@ endpoints:
           }
         headers: []
         description: forbidden
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - POST
+    uri: 'api/cars/{car_id}/image'
+    metadata:
+      custom: []
+      groupName: Cars
+      groupDescription: |-
+
+        Araç CRUD API endpointleri. Listeleme filtreleri CarService üzerinden uygulanır.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Upload car image'
+      description: |-
+        Aracın görselini yükler veya değiştirir (araç başına tek görsel). JPEG, PNG veya WebP; en fazla 2 MB.
+
+        **Admin yetkisi gerekir** — Bearer token + `admin` rolü. `multipart/form-data` ile gönderilir.
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: multipart/form-data
+      Accept: application/json
+    urlParameters:
+      car_id:
+        custom: []
+        name: car_id
+        description: 'The ID of the car.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      car:
+        custom: []
+        name: car
+        description: 'Araç ID.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      car_id: 16
+      car: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters:
+      image:
+        custom: []
+        name: image
+        description: 'Görsel dosyası (jpg, png, webp; en fazla 2048 KB; 200x120 – 4000x4000 px).'
+        required: true
+        example: null
+        type: file
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+    cleanBodyParameters: []
+    fileParameters:
+      image: null
+    responses:
+      -
+        custom: []
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Araç görseli başarıyla kaydedildi.",
+            "data": {"id": 1, "image_url": "http://127.0.0.1:8080/api/cars/1/image?v=1a2b3c4d"}
+          }
+        headers: []
+        description: success
+      -
+        custom: []
+        status: 422
+        content: |-
+          {
+            "message": "The image field must be an image.",
+            "errors": {"image": ["The image field must be an image."]}
+          }
+        headers: []
+        description: 'validation error'
+      -
+        custom: []
+        status: 503
+        content: |-
+          {
+            "success": false,
+            "message": "Görsel depolama servisine şu an ulaşılamıyor."
+          }
+        headers: []
+        description: 'storage unavailable'
+    responseFields: []
+    auth:
+      - headers
+      - Authorization
+      - 'Bearer 6g43cv8PD1aE5beadkZfhV6'
+    controller: null
+    method: null
+    route: null
+  -
+    custom: []
+    httpMethods:
+      - DELETE
+    uri: 'api/cars/{car_id}/image'
+    metadata:
+      custom: []
+      groupName: Cars
+      groupDescription: |-
+
+        Araç CRUD API endpointleri. Listeleme filtreleri CarService üzerinden uygulanır.
+      subgroup: ''
+      subgroupDescription: ''
+      title: 'Delete car image'
+      description: |-
+        Aracın görselini siler.
+
+        **Admin yetkisi gerekir** — Bearer token + `admin` rolü.
+      authenticated: true
+      deprecated: false
+    headers:
+      Authorization: 'Bearer {YOUR_TOKEN}'
+      Content-Type: application/json
+      Accept: application/json
+    urlParameters:
+      car_id:
+        custom: []
+        name: car_id
+        description: 'The ID of the car.'
+        required: true
+        example: 16
+        type: integer
+        enumValues: []
+        exampleWasSpecified: false
+        nullable: false
+        deprecated: false
+      car:
+        custom: []
+        name: car
+        description: 'Araç ID.'
+        required: true
+        example: 1
+        type: integer
+        enumValues: []
+        exampleWasSpecified: true
+        nullable: false
+        deprecated: false
+    cleanUrlParameters:
+      car_id: 16
+      car: 1
+    queryParameters: []
+    cleanQueryParameters: []
+    bodyParameters: []
+    cleanBodyParameters: []
+    fileParameters: []
+    responses:
+      -
+        custom: []
+        status: 200
+        content: |-
+          {
+            "success": true,
+            "message": "Araç görseli silindi.",
+            "data": {"id": 1, "image_url": null}
+          }
+        headers: []
+        description: success
     responseFields: []
     auth:
       - headers

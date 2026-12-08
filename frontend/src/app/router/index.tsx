@@ -57,9 +57,30 @@ export function AppRouter() {
         >
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="profile" element={<ProfilePage />} />
-          <Route path="rentals" element={<RentalsListPage />} />
-          <Route path="rentals/new" element={<RentalCreatePage />} />
-          <Route path="rentals/:id" element={<RentalDetailPage />} />
+          <Route
+            path="rentals"
+            element={
+              <AdminRoute>
+                <RentalsListPage />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="rentals/new"
+            element={
+              <AdminRoute>
+                <RentalCreatePage />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="rentals/:id"
+            element={
+              <AdminRoute>
+                <RentalDetailPage />
+              </AdminRoute>
+            }
+          />
           <Route
             path="admin/brands"
             element={

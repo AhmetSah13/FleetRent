@@ -11,14 +11,14 @@ use function Knuckles\Scribe\Config\removeStrategies;
 
 return [
     // The HTML <title> for the generated documentation.
-    'title' => 'Mini Car Rental API',
+    'title' => 'FleetRent API',
 
     // A short description of your API. Will be included in the docs webpage, Postman collection and OpenAPI spec.
-    'description' => 'Laravel Sanctum token authentication kullanan mini araç kiralama API projesi.',
+    'description' => 'FleetRent - Car Rental Management Platform REST API (Laravel Sanctum token authentication).',
 
     // Text to place in the "Introduction" section, right after the `description`. Markdown and HTML are supported.
     'intro_text' => <<<'INTRO'
-            Bu dokümantasyon, Mini Araç Kiralama API'sinin tüm endpointlerini frontend ve mobile geliştiriciler için açıklar.
+            Bu dokümantasyon, FleetRent API'sinin tüm endpointlerini frontend ve mobile geliştiriciler için açıklar.
 
             ## Kimlik Doğrulama
 

@@ -9,7 +9,11 @@ import { formatPrice } from '@/shared/lib/format'
 export function CarCard({ car }: { car: Car }) {
   return (
     <Card className="group flex h-full flex-col overflow-hidden p-0 transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md">
-      <VehicleVisual className="min-h-40 rounded-b-none border-x-0 border-t-0" label={`${car.model} araç görseli`} />
+      <VehicleVisual
+        className="min-h-40 rounded-b-none border-x-0 border-t-0"
+        label={`${car.model} araç görseli`}
+        imageUrl={car.image_url}
+      />
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">

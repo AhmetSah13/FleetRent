@@ -1,6 +1,6 @@
 # Docker Operations Guide
 
-Mini Car Rental için Docker / Compose operasyon rehberi.  
+FleetRent için Docker / Compose operasyon rehberi.  
 Üç ortam vardır: **development**, **local production build/test**, **registry deployment**. Aynı anda yalnızca **bir** stack çalıştırın (ortak host portu **80** ve kaynak çakışması).
 
 ---

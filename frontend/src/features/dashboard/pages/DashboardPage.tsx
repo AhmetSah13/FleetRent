@@ -24,7 +24,7 @@ export function DashboardPage() {
         { title: 'Kiralamalar', description: 'Kiralama listesi ve yeni kayıt akışı', to: '/rentals', icon: <CalendarDays className="h-5 w-5" /> },
       ]
     : [
-        { title: 'Kiralamalar', description: 'Kiralama kayıtlarını görüntüleyin', to: '/rentals', icon: <CalendarDays className="h-5 w-5" /> },
+        { title: 'Araçlar', description: 'Araç listesini görüntüleyin', to: '/cars', icon: <CalendarDays className="h-5 w-5" /> },
         { title: 'Profil', description: 'Hesap bilgilerinizi kontrol edin', to: '/profile', icon: <UserRound className="h-5 w-5" /> },
       ]
 
