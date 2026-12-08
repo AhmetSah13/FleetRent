@@ -1,11 +1,12 @@
 name: mini-car-rental-prod
+# Project name intentionally kept: Compose prefixes volume/network names with it (renaming would orphan data).
 
 services:
   app:
     build:
       context: .
       dockerfile: Dockerfile.prod
-    image: mini-car-rental-backend-prod
+    image: fleetrent-backend-prod
     restart: unless-stopped
     env_file:
       - .env.production
@@ -26,7 +27,7 @@ services:
       start_period: 20s
 
   reverb:
-    image: mini-car-rental-backend-prod
+    image: fleetrent-backend-prod
     restart: unless-stopped
     env_file:
       - .env.production
@@ -49,7 +50,7 @@ services:
 
   # Queue worker (Laravel Horizon). Requires QUEUE_CONNECTION=redis in .env.production.
   horizon:
-    image: mini-car-rental-backend-prod
+    image: fleetrent-backend-prod
     restart: unless-stopped
     env_file:
       - .env.production
@@ -70,7 +71,7 @@ services:
 
   # Scheduler (overdue rentals report). Read-only task, see routes/console.php.
   scheduler:
-    image: mini-car-rental-backend-prod
+    image: fleetrent-backend-prod
     restart: unless-stopped
     env_file:
       - .env.production
@@ -98,7 +99,7 @@ services:
         VITE_REVERB_HOST: ${VITE_REVERB_HOST:-127.0.0.1}
         VITE_REVERB_PORT: ${VITE_REVERB_PORT:-80}
         VITE_REVERB_SCHEME: ${VITE_REVERB_SCHEME:-http}
-    image: mini-car-rental-nginx-prod
+    image: fleetrent-nginx-prod
     restart: unless-stopped
     ports:
       - "80:80"

@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 NET="${COMPOSE_NETWORK:-mini-car-rental-api_default}"
-IMAGE="${APP_IMAGE:-mini-car-rental-runtime}"
+IMAGE="${APP_IMAGE:-fleetrent-runtime}"
 NAME=fleetrent-api-test
 PORT=8090
 ROOT="$(pwd -W 2>/dev/null || pwd)"

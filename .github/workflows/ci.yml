@@ -151,7 +151,7 @@ jobs:
           context: .
           file: Dockerfile.prod
           push: false
-          tags: mini-car-rental-backend:ci
+          tags: fleetrent-backend:ci
           cache-from: type=gha,scope=backend-prod
           cache-to: type=gha,mode=max,scope=backend-prod
 
@@ -161,7 +161,7 @@ jobs:
           context: .
           file: docker/nginx/Dockerfile
           push: false
-          tags: mini-car-rental-nginx:ci
+          tags: fleetrent-nginx:ci
           build-args: |
             VITE_API_BASE_URL=/api
             VITE_REVERB_HOST=localhost

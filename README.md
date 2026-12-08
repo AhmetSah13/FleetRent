@@ -2,16 +2,16 @@
 
 **Car Rental Management Platform**
 
-![CI](https://github.com/AhmetSah13/laravel-mini-car-rental-api/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/AhmetSah13/FleetRent/actions/workflows/ci.yml/badge.svg)
 
 FleetRent is a car rental management application: a Laravel REST API with a React frontend. It is a
 portfolio project that demonstrates a broad set of backend engineering practices at a small, working scale:
 authentication and roles, business rules with row-level locking, asynchronous jobs, scheduled tasks,
 S3-compatible object storage, real-time events, containerisation, CI and several layers of automated testing.
 
-> The intended repository name is `fleet-rental-platform`. Docker image names, volumes and the database name
-> still use the original `mini-car-rental` identifiers on purpose, so existing deployments and registry
-> references keep working.
+> Legacy identifiers kept on purpose for data compatibility: the PostgreSQL database name `mini_car_rental`
+> and the Compose project names (`mini-car-rental-api`, `-prod`, `-deploy`). Compose derives volume and network
+> names from the project name, so renaming it would orphan existing data volumes.
 
 ## Implemented features
 

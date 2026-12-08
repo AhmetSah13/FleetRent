@@ -1,11 +1,12 @@
 name: mini-car-rental-deploy
+# Project name intentionally kept: Compose prefixes volume/network names with it (renaming would orphan data).
 
 # Registry-based deployment: pull pre-built images from GHCR.
 # No build: blocks — images are never built on the target host.
 
 services:
   app:
-    image: ghcr.io/ahmetsah13/mini-car-rental-backend:${IMAGE_TAG:-latest}
+    image: ghcr.io/ahmetsah13/fleetrent-backend:${IMAGE_TAG:-latest}
     restart: unless-stopped
     env_file:
       - .env.deploy
@@ -26,7 +27,7 @@ services:
       start_period: 20s
 
   reverb:
-    image: ghcr.io/ahmetsah13/mini-car-rental-backend:${IMAGE_TAG:-latest}
+    image: ghcr.io/ahmetsah13/fleetrent-backend:${IMAGE_TAG:-latest}
     restart: unless-stopped
     env_file:
       - .env.deploy
@@ -49,7 +50,7 @@ services:
 
   # Queue worker (Laravel Horizon). Requires QUEUE_CONNECTION=redis in .env.deploy.
   horizon:
-    image: ghcr.io/ahmetsah13/mini-car-rental-backend:${IMAGE_TAG:-latest}
+    image: ghcr.io/ahmetsah13/fleetrent-backend:${IMAGE_TAG:-latest}
     restart: unless-stopped
     env_file:
       - .env.deploy
@@ -70,7 +71,7 @@ services:
 
   # Scheduler (overdue rentals report). Read-only task, see routes/console.php.
   scheduler:
-    image: ghcr.io/ahmetsah13/mini-car-rental-backend:${IMAGE_TAG:-latest}
+    image: ghcr.io/ahmetsah13/fleetrent-backend:${IMAGE_TAG:-latest}
     restart: unless-stopped
     env_file:
       - .env.deploy
@@ -89,7 +90,7 @@ services:
       retries: 3
 
   nginx:
-    image: ghcr.io/ahmetsah13/mini-car-rental-nginx:${IMAGE_TAG:-latest}
+    image: ghcr.io/ahmetsah13/fleetrent-nginx:${IMAGE_TAG:-latest}
     restart: unless-stopped
     ports:
       - "80:80"

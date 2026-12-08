@@ -229,7 +229,7 @@ docker compose --env-file .env.production -f docker-compose.prod.yml down
 - Scribe `require-dev`; prod image `config/scribe.php` kaldırır.
 - App healthcheck: `php-fpm -t`.
 - TLS bu demo compose’ta yok.
-- Kaynak rollback: git checkout → yeniden `build` / `up` (local tag’ler: `mini-car-rental-backend-prod`, `mini-car-rental-nginx-prod`).
+- Kaynak rollback: git checkout → yeniden `build` / `up` (local tag’ler: `fleetrent-backend-prod`, `fleetrent-nginx-prod`).
 
 ---
 
@@ -241,8 +241,8 @@ Sunucuda kaynak koddan build **yok**. CI (`publish-images.yml`) GHCR’a image b
 
 | Rol | Image |
 |-----|--------|
-| Laravel PHP-FPM + Reverb | `ghcr.io/ahmetsah13/mini-car-rental-backend` |
-| Nginx + SPA | `ghcr.io/ahmetsah13/mini-car-rental-nginx` |
+| Laravel PHP-FPM + Reverb | `ghcr.io/ahmetsah13/fleetrent-backend` |
+| Nginx + SPA | `ghcr.io/ahmetsah13/fleetrent-nginx` |
 
 | Dosya | Rol |
 |--------|-----|
@@ -486,7 +486,7 @@ Stack’in ayakta ve `postgres` healthy olduğundan emin olun: `$COMPOSE ps`
 Amaç: yedeği git/repo ve bind mount dışında, kullanıcıya özel izinlerle tutmak.
 
 ```bash
-BACKUP_DIR="${HOME}/backups/mini-car-rental"
+BACKUP_DIR="${HOME}/backups/fleetrent"
 mkdir -p "$BACKUP_DIR"
 chmod 700 "$BACKUP_DIR"
 ```
@@ -500,7 +500,7 @@ Amaç: taşınabilir custom-format arşiv üretmek (restore/list için uygun); y
 ```bash
 umask 077
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
-BACKUP_FILE="${BACKUP_DIR}/mini_car_rental_${STAMP}.dump"
+BACKUP_FILE="${BACKUP_DIR}/fleetrent_${STAMP}.dump"
 
 $COMPOSE exec -T postgres \
   sh -c 'pg_dump -Fc -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \

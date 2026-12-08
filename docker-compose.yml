@@ -1,4 +1,5 @@
 name: mini-car-rental-api
+# Project name intentionally kept: Compose prefixes volume/network names with it (renaming would orphan data).
 
 # Local development stack. Values below override .env so existing .env files keep
 # working. Credentials are local-only development defaults; override them with
@@ -26,8 +27,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: mini-car-rental-runtime
-    container_name: mini_car_rental_app
+    image: fleetrent-runtime
+    container_name: fleetrent_app
     restart: unless-stopped
     ports:
       - "8080:8000"
@@ -55,8 +56,8 @@ services:
       start_period: 10s
 
   reverb:
-    image: mini-car-rental-runtime
-    container_name: mini_car_rental_reverb
+    image: fleetrent-runtime
+    container_name: fleetrent_reverb
     restart: unless-stopped
     ports:
       - "8081:8081"
@@ -69,8 +70,8 @@ services:
 
   # Queue worker (Laravel Horizon). Processes the rental confirmation e-mail job.
   horizon:
-    image: mini-car-rental-runtime
-    container_name: mini_car_rental_horizon
+    image: fleetrent-runtime
+    container_name: fleetrent_horizon
     restart: unless-stopped
     volumes:
       - .:/var/www/html
@@ -94,8 +95,8 @@ services:
 
   # Runs `php artisan schedule:work` (overdue rentals check, see routes/console.php).
   scheduler:
-    image: mini-car-rental-runtime
-    container_name: mini_car_rental_scheduler
+    image: fleetrent-runtime
+    container_name: fleetrent_scheduler
     restart: unless-stopped
     volumes:
       - .:/var/www/html
@@ -118,7 +119,7 @@ services:
   # the web UI is published on loopback only.
   mailpit:
     image: axllent/mailpit:v1.34.1
-    container_name: mini_car_rental_mailpit
+    container_name: fleetrent_mailpit
     restart: unless-stopped
     ports:
       - "127.0.0.1:8025:8025"
@@ -133,7 +134,7 @@ services:
   # images to clients. The admin console (9001) is intentionally not exposed.
   rustfs:
     image: rustfs/rustfs:1.0.7
-    container_name: mini_car_rental_rustfs
+    container_name: fleetrent_rustfs
     restart: unless-stopped
     environment:
       RUSTFS_ACCESS_KEY: ${RUSTFS_ACCESS_KEY:-fleetrent-dev-access}
@@ -150,7 +151,7 @@ services:
   # One-shot: creates the (private) bucket if it does not exist yet.
   rustfs-init:
     image: amazon/aws-cli:2.43.4
-    container_name: mini_car_rental_rustfs_init
+    container_name: fleetrent_rustfs_init
     depends_on:
       rustfs:
         condition: service_healthy
@@ -167,7 +168,7 @@ services:
 
   frontend:
     image: node:22-alpine
-    container_name: mini_car_rental_frontend
+    container_name: fleetrent_frontend
     restart: unless-stopped
     working_dir: /app
     ports:
@@ -181,7 +182,7 @@ services:
 
   postgres:
     image: postgres:16
-    container_name: mini_car_rental_postgres
+    container_name: fleetrent_postgres
     restart: unless-stopped
     ports:
       - "5434:5432"
@@ -199,7 +200,7 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: mini_car_rental_redis
+    container_name: fleetrent_redis
     restart: unless-stopped
     ports:
       - "6380:6379"
